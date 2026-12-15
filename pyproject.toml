@@ -1,0 +1,18 @@
+[project]
+name = "lkms-site-api"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "luankaike-code",email = "luankaikemacksantos@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+]
+
+[tool.poetry]
+packages = [{include = "lkms_site_api", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
