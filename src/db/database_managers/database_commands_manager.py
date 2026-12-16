@@ -63,6 +63,23 @@ class DatabaseCommandsManager(DatabaseConnectionManager):
 
 		return data
 
+	def _execute_select_count(self, table: str, argument: str = "*", where_query="", extra_query="", values: List[Any]=[]) -> List[RowType | Dict[str, RowItemType]] | Any:
+			
+			select_query = f"SELECT COUNT({argument}) FROM {table}"
+	
+			where_query_formated = self.__format_where_query(where_query)
+	
+			select_query_complete = f"{select_query} {where_query_formated} {extra_query}"
+	
+			_, cursor = self.get_connection()
+	
+			cursor.execute(select_query_complete, values)
+			data = cursor.fetchall()
+	
+			self.close_current_connection()
+	
+			return data
+
 	def _excute_rollback(self) -> None:
 		try:
 			if self.current_connection is not None:
