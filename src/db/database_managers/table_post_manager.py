@@ -29,3 +29,8 @@ class TablePostManager(DatabaseCommandsManager):
 			f"CONSTRAINT fk_item_tags_item FOREIGN KEY (item_id) REFERENCES {self.table_post_name}(id) ON DELETE CASCADE",
 			f"CONSTRAINT fk_item_tags_tag FOREIGN KEY (tag_id) REFERENCES {self.table_tag_name}(id) ON DELETE RESTRICT"
 		])
+
+	def posts_count(self) -> int:
+		data = self._execute_select_count(self.table_post_name, "*")
+
+		return list(data[0].values())[0]
