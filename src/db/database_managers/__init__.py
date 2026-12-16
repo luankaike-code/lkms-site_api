@@ -1,3 +1,3 @@
-from .database_manager import DatabaseManager
+from .table_post_manager import TablePostManager
 
-__all__ = ['DatabaseManager']
+__all__ = ["TablePostManager"]
