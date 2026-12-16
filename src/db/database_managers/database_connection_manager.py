@@ -47,6 +47,22 @@ class DatabaseConnectionManager:
 			finally:
 				self.current_connection = None
 
+	def close_connection(self, connection: PooledMySQLConnection, cursor: MySQLCursorBufferedDict) -> None:
+		if cursor is not None:
+			try:
+				cursor.close()
+			except Exception:
+				pass
+
+		if connection is not None:
+			try:
+				if hasattr(connection, 'is_connected') and connection.is_connected():
+					connection.close()
+			except Exception:
+				pass
+			finally:
+				connection = None
+
 	def close_all_connections(self) -> None:
 		if self._connection_pool and hasattr(self._connection_pool, '_remove_connections'):
 			try:
