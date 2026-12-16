@@ -14,7 +14,10 @@ dependencies = [
 ]
 
 [tool.poetry]
-packages = [{include = "lkms_site_api", from = "src"},]
+packages = [
+	{include = "lkms_site_api", from = "src"}, 
+	{include = "db", from = "src"}
+]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
