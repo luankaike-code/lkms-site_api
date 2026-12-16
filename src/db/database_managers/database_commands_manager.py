@@ -18,9 +18,16 @@ class DatabaseCommandsManager(DatabaseConnectionManager):
 		
 		create_table_query = f"CREATE TABLE IF NOT EXISTS {table_name} ({fields_str})"
 
+		print(create_table_query)
+
 		_, cursor = self.get_connection()
 		
 		cursor.execute(create_table_query)
+
+	def _create_if_not_exist_table_encapsulated(self, table_name: str, fields: List[str]) -> None:
+		self._create_if_not_exist_table(table_name, fields)
+		self._execute_commit()
+		self.close_current_connection()
 
 	def _execute_insert(self, table: str, fields: List[str], values: List[Any]) -> None:
 		table_fields_str = ", ".join(fields)
