@@ -1,4 +1,4 @@
-from db.database_managers import DatabaseManager
+from db.database_managers import TablePostManager
 from db.env import Env
 
-__all__ = ["DatabaseManager", "Env"]
+__all__ = ["TablePostManager", "Env"]

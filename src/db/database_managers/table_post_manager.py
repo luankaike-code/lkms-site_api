@@ -1,0 +1,31 @@
+from .database_commands_manager import DatabaseCommandsManager
+
+class TablePostManager(DatabaseCommandsManager):
+	def __init__(self, host: str, port: int, database: str, user: str, password: str):
+		super().__init__(host, port , database, user, password)
+
+		self.table_post_name = "posts"
+		self.table_tag_name = "tags"
+		self.table_tagXpost_name = "tagsXposts"
+
+		self.__ensure_that_tables_exist()
+
+	def __ensure_that_tables_exist(self) -> None:
+		self._create_if_not_exist_table_encapsulated(self.table_post_name, [
+			"id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY",
+			"title VARCHAR(255)",
+			"content_path VARCHAR(255)",
+		])
+
+		self._create_if_not_exist_table_encapsulated(self.table_tag_name, [
+			"id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY",
+			"name VARCHAR(255)",
+		])
+
+		self._create_if_not_exist_table_encapsulated(self.table_tagXpost_name, [
+			"item_id INT UNSIGNED NOT NULL",
+			"tag_id INT UNSIGNED NOT NULL",
+			"PRIMARY KEY (item_id, tag_id)",
+			f"CONSTRAINT fk_item_tags_item FOREIGN KEY (item_id) REFERENCES {self.table_post_name}(id) ON DELETE CASCADE",
+			f"CONSTRAINT fk_item_tags_tag FOREIGN KEY (tag_id) REFERENCES {self.table_tag_name}(id) ON DELETE RESTRICT"
+		])
