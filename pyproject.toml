@@ -8,11 +8,13 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "flask (>=3.1.3,<4.0.0)"
+    "flask (>=3.1.3,<4.0.0)",
+    "mysql-connector-python (>=26.10.0,<27.0.0)",
+    "dotenv (>=0.9.9,<0.10.0)"
 ]
 
 [tool.poetry]
-packages = [{include = "lkms_site_api", from = "src"}]
+packages = [{include = "lkms_site_api", from = "src"},]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
