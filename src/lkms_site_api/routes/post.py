@@ -20,6 +20,23 @@ def get_post_count():
 	except Exception as e:
 		return jsonify({"error": f"{e}"}), 500
 
+@post_blueprint.route("/<int:id>", methods=["GET"])
+def get_post(id: int):	
+	try:
+		post_data = db.get_post(id)
+
+		if not post_data:
+			return jsonify({"error": f"Invalid post id"}), 400
+
+		return jsonify({
+			"data": {
+				"post_data": post_data[0]
+			}
+			}), 201
+	except Exception as e:
+		return jsonify({"error": f"{e}"}), 500
+
+
 @post_blueprint.route("/chunk/<int:chunk>", methods=["GET"])
 def get_post_using_chunk(chunk: int):	
 	try:
