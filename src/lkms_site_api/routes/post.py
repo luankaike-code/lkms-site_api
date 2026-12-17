@@ -6,7 +6,7 @@ db = TablePostManager(Env.HOST, Env.PORT, Env.DATABASE, Env.USER, Env.PASSWORD)
 post_blueprint = Blueprint("post", __name__, url_prefix="/post")
 
 @post_blueprint.route("/count", methods=["GET"])
-def get_post_using_chunk():
+def get_post_count():
 	try:
 		post_count = db.posts_count()
 		return jsonify({
