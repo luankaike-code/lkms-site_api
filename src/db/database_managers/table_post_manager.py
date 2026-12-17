@@ -2,6 +2,8 @@ from .database_commands_manager import DatabaseCommandsManager
 from datetime import datetime
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
+from mysql.connector.types import RowItemType, RowType
+from typing import List, Dict, Any
 import os
 
 class TablePostManager(DatabaseCommandsManager):
@@ -40,6 +42,9 @@ class TablePostManager(DatabaseCommandsManager):
 		data = self._execute_select_count(self.table_post_name, "*")
 
 		return list(data[0].values())[0]
+
+	def get_post(self, id: int) -> (List[RowType | Dict[str, RowItemType]] | Any):
+		return self._execute_select(self.table_post_name, ["*"], "id = %s", values=[id])
 
 	def get_posts_using_chunk(self, chunk: int, count_for_chunk: int) -> int:
 			data = self._execute_custom_query(f"""
