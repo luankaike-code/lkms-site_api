@@ -51,6 +51,24 @@ def get_all_tags():
 	except Exception as e:
 		return jsonify({"error": f"{e}"}), 500
 
+@post_blueprint.route("/create/tag/", methods=["POST"])
+def create_new_tag():
+	try:
+		data = request.get_json()
+
+		if not EnvRoute.KEY == data.get("key"):
+			return jsonify({"error": "Invalid key"}), 401
+
+		tag_name = data.get("tag_name")
+		if not tag_name:
+			return jsonify({"error": "Define tag_name field on resquest body"}), 400
+
+		db.create_new_tag(tag_name)
+
+		return jsonify({"message": "Tag created"}), 201
+	except Exception as e:
+		return jsonify({"error": f"{e}"}), 500
+
 @post_blueprint.route("/create/", methods=["POST"])
 def create_new_post():
 	try:
