@@ -84,3 +84,6 @@ class TablePostManager(DatabaseCommandsManager):
 						return False, tag
 					
 		return True, ""
+
+	def get_tag_id_using_name(self, tag: str) -> int:
+		return self._execute_select(self.table_tag_name, ["id"], "name = %s", values=[tag])[0]["id"]
