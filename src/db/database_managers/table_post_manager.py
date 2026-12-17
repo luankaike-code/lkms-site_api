@@ -38,13 +38,33 @@ class TablePostManager(DatabaseCommandsManager):
 		return list(data[0].values())[0]
 
 	def posts_chunk(self, chunk: int, count_for_chunk: int) -> int:
-			data = self._execute_select(
-				self.table_post_name, 
-				["*"],
-				extra_query="ORDER BY date DESC LIMIT %s OFFSET %s;", 
+			data = self._execute_custom_query(f"""
+				SELECT
+						p.id,
+						p.title,
+						p.content_path,
+						p.description,
+						p.date,
+						COALESCE(GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ','), '') AS tags
+				FROM {self.table_post_name} p
+				LEFT JOIN {self.table_tagXpost_name} txp ON txp.item_id = p.id
+				LEFT JOIN {self.table_tag_name} t ON t.id = txp.tag_id
+				GROUP BY p.id, p.title, p.content_path, p.description, p.date
+				ORDER BY p.date DESC, p.id DESC
+				LIMIT %s OFFSET %s
+				""",
 				values=[
 					count_for_chunk, 
 					(chunk-1)*count_for_chunk
-				])
+				]
+			)
+
+
+			formated_data = []
+
+			for x in data:
+
+				x["tags"]= x["tags"].split(",")
+				formated_data.append(x)
 	
-			return data
+			return formated_data
