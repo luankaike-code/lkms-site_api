@@ -1,7 +1,9 @@
 from flask import Blueprint, jsonify
 from db import TablePostManager, Env
+import math
 
 db = TablePostManager(Env.HOST, Env.PORT, Env.DATABASE, Env.USER, Env.PASSWORD)
+COUNT_FOR_CHUNK = 20
 
 post_blueprint = Blueprint("post", __name__, url_prefix="/post")
 
@@ -17,3 +19,24 @@ def get_post_count():
 	except Exception as e:
 		return jsonify({"error": f". {e}"}), 500
 
+@post_blueprint.route("/chunk/<int:chunk>", methods=["GET"])
+def get_post_using_chunk(chunk: int):	
+	try:
+		post_count = db.posts_count()
+		last_chunk = math.ceil(post_count/COUNT_FOR_CHUNK)
+
+		if chunk <= 0:
+			return jsonify({"error": "Invalid chunk interval. Chunk is 0 or below"}), 400
+		elif last_chunk < chunk and last_chunk > 0:
+			return jsonify({"error": f"Invalid chunk interval. Chunk is greater than last chunk({last_chunk})"}), 400
+
+		posts = db.posts_chunk(chunk, COUNT_FOR_CHUNK)
+
+		return jsonify({
+			"data": {
+				"posts": posts,
+				"last_chunk": last_chunk
+			}
+			}), 201
+	except Exception as e:
+		return jsonify({"error": f"{e}"}), 500
