@@ -49,7 +49,7 @@ class TablePostManager(DatabaseCommandsManager):
 						p.date,
 						COALESCE(GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ','), '') AS tags
 				FROM {self.table_post_name} p
-				LEFT JOIN {self.table_tagXpost_name} txp ON txp.item_id = p.id
+				LEFT JOIN {self.table_tagXpost_name} txp ON txp.post_id = p.id
 				LEFT JOIN {self.table_tag_name} t ON t.id = txp.tag_id
 				GROUP BY p.id, p.title, p.content_path, p.description, p.date
 				ORDER BY p.date DESC, p.id DESC
