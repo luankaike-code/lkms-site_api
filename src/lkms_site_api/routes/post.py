@@ -23,7 +23,7 @@ def get_post_count():
 def get_post_using_chunk(chunk: int):	
 	try:
 		post_count = db.posts_count()
-		last_chunk = math.ceil(post_count/COUNT_FOR_CHUNK)
+		last_chunk = max(math.ceil(post_count/COUNT_FOR_CHUNK), 1)
 
 		if chunk <= 0:
 			return jsonify({"error": "Invalid chunk interval. Chunk is 0 or below"}), 400
