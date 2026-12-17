@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, request, jsonify
 from db import TablePostManager, Env
 import math
 
@@ -38,5 +38,14 @@ def get_post_using_chunk(chunk: int):
 				"last_chunk": last_chunk
 			}
 			}), 201
+	except Exception as e:
+		return jsonify({"error": f"{e}"}), 500
+
+@post_blueprint.route("/all_tags/", methods=["GET"])
+def get_all_tags():	
+	try:
+		data = db.get_all_tags()
+
+		return jsonify({"data": data}), 201
 	except Exception as e:
 		return jsonify({"error": f"{e}"}), 500
