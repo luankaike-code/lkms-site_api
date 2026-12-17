@@ -49,3 +49,34 @@ def get_all_tags():
 		return jsonify({"data": data}), 201
 	except Exception as e:
 		return jsonify({"error": f"{e}"}), 500
+
+@post_blueprint.route("/create/", methods=["POST"])
+def create_new_post():	
+	try:
+		data = request.get_json()
+
+		title = data.get("title")
+		if not title:
+			return jsonify({"error": "Define title field on resquest body"}), 400
+
+		content = data.get("content")
+		if not content:
+			return jsonify({"error": "Define content field on resquest body"}), 400
+
+		description = data.get("description")
+		if not description:
+			return jsonify({"error": "Define description field on resquest body"}), 400
+
+		tags = data.get("tags")
+		if not tags:
+			return jsonify({"error": "Define tags field on resquest body"}), 400
+
+		tags_are_avaiable, invalid_tag = db.tags_are_avaiable(tags)
+		if not tags_are_avaiable:
+			return jsonify({"error": f"Tag {invalid_tag} is not avaiable"}), 400
+
+		db.create_new_post(title, content, description, tags)
+
+		return jsonify({"message": "Post created"}), 201
+	except Exception as e:
+		return jsonify({"error": f"{e}"}), 500
