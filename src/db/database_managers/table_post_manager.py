@@ -87,3 +87,6 @@ class TablePostManager(DatabaseCommandsManager):
 
 	def get_tag_id_using_name(self, tag: str) -> int:
 		return self._execute_select(self.table_tag_name, ["id"], "name = %s", values=[tag])[0]["id"]
+
+	def create_relation_tag_post(self, tag_id: int, post_id: int) -> None:
+		self._execute_insert_encapsulated(self.table_tagXpost_name, ["post_id", "tag_id"], values=[post_id, tag_id])
