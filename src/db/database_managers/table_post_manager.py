@@ -21,7 +21,7 @@ class TablePostManager(DatabaseCommandsManager):
 
 		self._create_if_not_exist_table_encapsulated(self.table_tag_name, [
 			"id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY",
-			"name VARCHAR(255)",
+			"name ENUM('project', 'wip', 'release', 'web', 'desktop', 'mobile', 'study', 'ai') NOT NULL",
 		])
 
 		self._create_if_not_exist_table_encapsulated(self.table_tagXpost_name, [
