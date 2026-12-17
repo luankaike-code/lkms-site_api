@@ -75,3 +75,12 @@ class TablePostManager(DatabaseCommandsManager):
 		formated_data = [x["name"] for x in data]
 
 		return formated_data
+
+	def tags_are_avaiable(self, tags: list[str]) -> tuple[bool, str]:
+		avaiable_tags = self.get_all_tags()
+
+		for tag in tags:
+					if not tag in avaiable_tags:
+						return False, tag
+					
+		return True, ""
