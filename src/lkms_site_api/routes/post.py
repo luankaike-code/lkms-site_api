@@ -72,24 +72,18 @@ def create_new_tag():
 @post_blueprint.route("/create/", methods=["POST"])
 def create_new_post():
 	try:
-		data = request.get_json()
-
-		if not EnvRoute.KEY == data.get("key"):
+		if not EnvRoute.KEY == request.form.get("key"):
 			return jsonify({"error": "Invalid key"}), 401
 
-		title = data.get("title")
+		title = request.form.get("title")
 		if not title:
 			return jsonify({"error": "Define title field on resquest body"}), 400
 
-		content = data.get("content")
-		if not content:
-			return jsonify({"error": "Define content field on resquest body"}), 400
-
-		description = data.get("description")
+		description = request.form.get("description")
 		if not description:
 			return jsonify({"error": "Define description field on resquest body"}), 400
 
-		tags = data.get("tags")
+		tags = request.form.getlist("tags")
 		if not tags:
 			return jsonify({"error": "Define tags field on resquest body"}), 400
 
@@ -97,7 +91,13 @@ def create_new_post():
 		if not tags_are_avaiable:
 			return jsonify({"error": f"Tag {invalid_tag} is not avaiable"}), 400
 
-		db.create_new_post(title, content, description, tags)
+		md_file = request.files.get("markdown")
+		if not md_file:
+					return jsonify({"error": "Send markdown file on body"}), 400
+
+		asset_files = request.files.getlist("assets")
+
+		db.create_new_post(title, description, tags, md_file, asset_files)
 
 		return jsonify({"message": "Post created"}), 201
 	except Exception as e:
