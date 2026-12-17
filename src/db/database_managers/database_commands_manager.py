@@ -87,6 +87,16 @@ class DatabaseCommandsManager(DatabaseConnectionManager):
 	
 			return data
 
+	def _execute_custom_query(self, query: str, values: List[Any] = "") -> List[RowType | Dict[str, RowItemType]] | Any:
+		_, cursor = self.get_connection()
+
+		cursor.execute(query, values)
+		data = cursor.fetchall()
+
+		self.close_current_connection()
+
+		return data
+
 	def _excute_rollback(self) -> None:
 		try:
 			if self.current_connection is not None:
