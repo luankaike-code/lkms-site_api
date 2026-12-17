@@ -11,7 +11,7 @@ post_blueprint = Blueprint("post", __name__, url_prefix="/post")
 @post_blueprint.route("/count", methods=["GET"])
 def get_post_count():
 	try:
-		post_count = db.posts_count()
+		post_count = db.get_posts_count()
 		return jsonify({
 			"data": {
 				"post_count": post_count
@@ -23,7 +23,7 @@ def get_post_count():
 @post_blueprint.route("/chunk/<int:chunk>", methods=["GET"])
 def get_post_using_chunk(chunk: int):	
 	try:
-		post_count = db.posts_count()
+		post_count = db.get_posts_count()
 		last_chunk = max(math.ceil(post_count/COUNT_FOR_CHUNK), 1)
 
 		if chunk <= 0:
@@ -31,7 +31,7 @@ def get_post_using_chunk(chunk: int):
 		elif last_chunk < chunk and last_chunk > 0:
 			return jsonify({"error": f"Invalid chunk interval. Chunk is greater than last chunk({last_chunk})"}), 400
 
-		posts = db.posts_chunk(chunk, COUNT_FOR_CHUNK)
+		posts = db.get_posts_using_chunk(chunk, COUNT_FOR_CHUNK)
 
 		return jsonify({
 			"data": {

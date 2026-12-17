@@ -34,12 +34,12 @@ class TablePostManager(DatabaseCommandsManager):
 			f"CONSTRAINT fk_post_tags_tag FOREIGN KEY (tag_id) REFERENCES {self.table_tag_name}(id) ON DELETE RESTRICT"
 		])
 
-	def posts_count(self) -> int:
+	def get_posts_count(self) -> int:
 		data = self._execute_select_count(self.table_post_name, "*")
 
 		return list(data[0].values())[0]
 
-	def posts_chunk(self, chunk: int, count_for_chunk: int) -> int:
+	def get_posts_using_chunk(self, chunk: int, count_for_chunk: int) -> int:
 			data = self._execute_custom_query(f"""
 				SELECT
 						p.id,
