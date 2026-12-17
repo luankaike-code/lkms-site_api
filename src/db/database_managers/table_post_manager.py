@@ -25,11 +25,11 @@ class TablePostManager(DatabaseCommandsManager):
 		])
 
 		self._create_if_not_exist_table_encapsulated(self.table_tagXpost_name, [
-			"item_id INT UNSIGNED NOT NULL",
+			"post_id INT UNSIGNED NOT NULL",
 			"tag_id INT UNSIGNED NOT NULL",
-			"PRIMARY KEY (item_id, tag_id)",
-			f"CONSTRAINT fk_item_tags_item FOREIGN KEY (item_id) REFERENCES {self.table_post_name}(id) ON DELETE CASCADE",
-			f"CONSTRAINT fk_item_tags_tag FOREIGN KEY (tag_id) REFERENCES {self.table_tag_name}(id) ON DELETE RESTRICT"
+			"PRIMARY KEY (post_id, tag_id)",
+			f"CONSTRAINT fk_post_tags_post FOREIGN KEY (post_id) REFERENCES {self.table_post_name}(id) ON DELETE CASCADE",
+			f"CONSTRAINT fk_post_tags_tag FOREIGN KEY (tag_id) REFERENCES {self.table_tag_name}(id) ON DELETE RESTRICT"
 		])
 
 	def posts_count(self) -> int:
