@@ -41,7 +41,7 @@ class TablePostManager(DatabaseCommandsManager):
 			data = self._execute_select(
 				self.table_post_name, 
 				["*"],
-				extra_query="ORDER BY id ASC LIMIT %s OFFSET %s;", 
+				extra_query="ORDER BY date DESC LIMIT %s OFFSET %s;", 
 				values=[
 					count_for_chunk, 
 					(chunk-1)*count_for_chunk
