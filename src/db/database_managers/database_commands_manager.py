@@ -29,7 +29,7 @@ class DatabaseCommandsManager(DatabaseConnectionManager):
 		self._execute_commit()
 		self.close_current_connection()
 
-	def _execute_insert(self, table: str, fields: List[str], values: List[Any]) -> None:
+	def _execute_insert(self, table: str, fields: List[str], values: List[Any]) -> int | None:
 		table_fields_str = ", ".join(fields)
 		insert_query_without_values = f"INSERT INTO {table} ({table_fields_str})"
 
@@ -39,6 +39,8 @@ class DatabaseCommandsManager(DatabaseConnectionManager):
 		_, cursor = self.get_connection()
 		
 		cursor.execute(insert_query_with_template_values, values)
+
+		return cursor.lastrowid
 
 	def _execute_delete(self, table: str, where_query: str, values: List[Any]) -> int:
 		basic_delete_instrution = f"DELETE FROM {table}"
