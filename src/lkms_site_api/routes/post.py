@@ -1,8 +1,9 @@
 from flask import Blueprint, request, jsonify
-from db import TablePostManager, Env
+from db import TablePostManager, Env as EnvDatabase
+from .env import Env as EnvRoute
 import math
 
-db = TablePostManager(Env.HOST, Env.PORT, Env.DATABASE, Env.USER, Env.PASSWORD)
+db = TablePostManager(EnvDatabase.HOST, EnvDatabase.PORT, EnvDatabase.DATABASE, EnvDatabase.USER, EnvDatabase.PASSWORD)
 COUNT_FOR_CHUNK = 20
 
 post_blueprint = Blueprint("post", __name__, url_prefix="/post")
@@ -51,9 +52,12 @@ def get_all_tags():
 		return jsonify({"error": f"{e}"}), 500
 
 @post_blueprint.route("/create/", methods=["POST"])
-def create_new_post():	
+def create_new_post():
 	try:
 		data = request.get_json()
+
+		if not EnvRoute.KEY == data.get("key"):
+			return jsonify({"error": "Invalid key"}), 401
 
 		title = data.get("title")
 		if not title:
