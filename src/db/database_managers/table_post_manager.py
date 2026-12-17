@@ -68,3 +68,10 @@ class TablePostManager(DatabaseCommandsManager):
 				formated_data.append(x)
 	
 			return formated_data
+
+	def get_all_tags(self):
+		data = self._execute_select(self.table_tag_name, ["name"], extra_query="ORDER BY name ASC")
+
+		formated_data = [x["name"] for x in data]
+
+		return formated_data
