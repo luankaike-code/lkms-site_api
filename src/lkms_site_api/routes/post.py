@@ -18,7 +18,7 @@ def get_post_count():
 			}
 			}), 201
 	except Exception as e:
-		return jsonify({"error": f". {e}"}), 500
+		return jsonify({"error": f"{e}"}), 500
 
 @post_blueprint.route("/chunk/<int:chunk>", methods=["GET"])
 def get_post_using_chunk(chunk: int):	
