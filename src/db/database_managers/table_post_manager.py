@@ -93,8 +93,10 @@ class TablePostManager(DatabaseCommandsManager):
 	def create_relation_tag_post(self, tag_id: int, post_id: int) -> None:
 		self._execute_insert_encapsulated(self.table_tagXpost_name, ["post_id", "tag_id"], values=[post_id, tag_id])
 
-	def create_new_post(self, title: str, content: str, description: str, tags: list[str]) -> None:
+	def create_new_tag(self, tag_name: str) -> None:
+		self._execute_insert_encapsulated(self.table_tag_name, ["name"], [tag_name])
 
+	def create_new_post(self, title: str, content: str, description: str, tags: list[str]) -> None:
 		tags_are_avaiable, tag_invalid = self.tags_are_avaiable(tags)
 		if not tags_are_avaiable:
 			raise Exception(f"Tag {tag_invalid} is invalid")
