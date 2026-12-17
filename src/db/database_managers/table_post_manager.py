@@ -1,5 +1,7 @@
 from .database_commands_manager import DatabaseCommandsManager
 from datetime import datetime
+from werkzeug.datastructures import FileStorage
+from werkzeug.utils import secure_filename
 import os
 
 class TablePostManager(DatabaseCommandsManager):
@@ -96,21 +98,33 @@ class TablePostManager(DatabaseCommandsManager):
 	def create_new_tag(self, tag_name: str) -> None:
 		self._execute_insert_encapsulated(self.table_tag_name, ["name"], [tag_name])
 
-	def create_new_post(self, title: str, content: str, description: str, tags: list[str]) -> None:
+	def create_new_post(self, title: str, description: str, tags: list[str], md_file: FileStorage, asset_files: list[FileStorage] = []) -> None:
 		tags_are_avaiable, tag_invalid = self.tags_are_avaiable(tags)
 		if not tags_are_avaiable:
 			raise Exception(f"Tag {tag_invalid} is invalid")
 
+		md_store_directory = ".post_content"
+		assets_store_directory = ".post_assets"
+
+		os.makedirs(md_store_directory, exist_ok=True)
+		os.makedirs(assets_store_directory, exist_ok=True)
+
 		date_now = datetime.today().strftime('%Y-%m-%d_%H-%M-%S')
-		store_directory = "./.post_content"
-		
-		content_path = f"{store_directory}/{title}-{date_now}.md"
+		prefix_filename = f"{secure_filename(title)}-{date_now}"
 
-		os.makedirs(store_directory, exist_ok=True)
-		with open(content_path, "w", encoding="utf-8") as file:
-			file.write(content)
+		md_filename = f"{prefix_filename}-{secure_filename(md_file.filename)}"
+		md_dest = f"{md_store_directory}/{md_filename}"
+		md_file.save(md_dest)		
 
-		post_id = self._execute_insert_encapsulated(self.table_post_name, ["title", "content_path", "description"], [title, content_path, description])
+		for asset_file in asset_files:
+			if not asset_file or not asset_file.filename:
+				continue
+
+			asset_filename = f"{prefix_filename}-{secure_filename(asset_file.filename)}"
+			asset_dest = f"{assets_store_directory}/{asset_filename}"
+			asset_file.save(asset_dest)
+
+		post_id = self._execute_insert_encapsulated(self.table_post_name, ["title", "content_path", "description"], [title, md_dest, description])
 
 		for tag in tags:
 			tag_id = self.get_tag_id_using_name(tag)
