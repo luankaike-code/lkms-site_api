@@ -34,3 +34,15 @@ class TablePostManager(DatabaseCommandsManager):
 		data = self._execute_select_count(self.table_post_name, "*")
 
 		return list(data[0].values())[0]
+
+	def posts_chunk(self, chunk: int, count_for_chunk: int) -> int:
+			data = self._execute_select(
+				self.table_post_name, 
+				["*"],
+				extra_query="ORDER BY id ASC LIMIT %s OFFSET %s;", 
+				values=[
+					count_for_chunk, 
+					(chunk-1)*count_for_chunk
+				])
+	
+			return data
