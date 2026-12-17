@@ -1,4 +1,6 @@
 from .database_commands_manager import DatabaseCommandsManager
+from datetime import datetime
+import os
 
 class TablePostManager(DatabaseCommandsManager):
 	def __init__(self, host: str, port: int, database: str, user: str, password: str):
@@ -90,3 +92,24 @@ class TablePostManager(DatabaseCommandsManager):
 
 	def create_relation_tag_post(self, tag_id: int, post_id: int) -> None:
 		self._execute_insert_encapsulated(self.table_tagXpost_name, ["post_id", "tag_id"], values=[post_id, tag_id])
+
+	def create_new_post(self, title: str, content: str, description: str, tags: list[str]) -> None:
+
+		tags_are_avaiable, tag_invalid = self.tags_are_avaiable(tags)
+		if not tags_are_avaiable:
+			raise Exception(f"Tag {tag_invalid} is invalid")
+
+		date_now = datetime.today().strftime('%Y-%m-%d_%H-%M-%S')
+		store_directory = "./.post_content"
+		
+		content_path = f"{store_directory}/{title}-{date_now}.md"
+
+		os.makedirs(store_directory, exist_ok=True)
+		with open(content_path, "w", encoding="utf-8") as file:
+			file.write(content)
+
+		post_id = self._execute_insert_encapsulated(self.table_post_name, ["title", "content_path", "description"], [title, content_path, description])
+
+		for tag in tags:
+			tag_id = self.get_tag_id_using_name(tag)
+			self.create_relation_tag_post(tag_id, post_id)
